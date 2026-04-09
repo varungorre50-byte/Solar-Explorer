@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useCallback } from "react";
+import React, { useRef, useEffect, useState, useCallback } from "react";
 
 const PLANETS = [
   {
@@ -7,8 +7,20 @@ const PLANETS = [
     orbitRadius: 80,
     color: "#b5b5b5",
     speed: 4.7,
-    description: "Closest to the Sun. Extreme temperature swings, no atmosphere.",
+    description: "Closest planet to the Sun. Virtually no atmosphere, causing extreme temperature swings from −180°C at night to 430°C by day.",
     fact: "A year lasts just 88 Earth days",
+    moons: 0,
+    type: "Rocky / Terrestrial",
+    diameter: "4,879 km",
+    atmosphere: [
+      { gas: "Oxygen", pct: "42%" },
+      { gas: "Sodium", pct: "29%" },
+      { gas: "Hydrogen", pct: "22%" },
+      { gas: "Helium", pct: "6%" },
+      { gas: "Other", pct: "1%" },
+    ],
+    distanceFromSun: "57.9 million km",
+    orbitalPeriod: "88 Earth days",
   },
   {
     name: "Venus",
@@ -16,8 +28,19 @@ const PLANETS = [
     orbitRadius: 130,
     color: "#e8cda0",
     speed: 3.5,
-    description: "Hottest planet. Thick toxic CO₂ atmosphere traps heat.",
+    description: "The hottest planet despite not being the closest to the Sun. Its dense CO₂ atmosphere creates a runaway greenhouse effect.",
     fact: "Surface temp: 465°C — hotter than Mercury",
+    moons: 0,
+    type: "Rocky / Terrestrial",
+    diameter: "12,104 km",
+    atmosphere: [
+      { gas: "Carbon Dioxide", pct: "96.5%" },
+      { gas: "Nitrogen", pct: "3.5%" },
+      { gas: "Sulfur Dioxide", pct: "trace" },
+      { gas: "Argon", pct: "trace" },
+    ],
+    distanceFromSun: "108.2 million km",
+    orbitalPeriod: "225 Earth days",
   },
   {
     name: "Earth",
@@ -25,8 +48,20 @@ const PLANETS = [
     orbitRadius: 185,
     color: "#4fa3e0",
     speed: 2.98,
-    description: "Our home world. The only known planet with life.",
+    description: "Our home world and the only known planet to harbor life. 71% of its surface is covered by liquid water.",
     fact: "The only planet not named after a god",
+    moons: 1,
+    type: "Rocky / Terrestrial",
+    diameter: "12,742 km",
+    atmosphere: [
+      { gas: "Nitrogen", pct: "78.1%" },
+      { gas: "Oxygen", pct: "20.9%" },
+      { gas: "Argon", pct: "0.93%" },
+      { gas: "Carbon Dioxide", pct: "0.04%" },
+      { gas: "Water Vapor", pct: "variable" },
+    ],
+    distanceFromSun: "149.6 million km",
+    orbitalPeriod: "365.25 days",
   },
   {
     name: "Mars",
@@ -34,8 +69,20 @@ const PLANETS = [
     orbitRadius: 245,
     color: "#c1440e",
     speed: 2.41,
-    description: "The Red Planet. Has the tallest volcano in the solar system.",
-    fact: "Olympus Mons is 3x taller than Everest",
+    description: "The Red Planet gets its color from iron oxide (rust) on its surface. Home to Olympus Mons, the tallest volcano in the solar system at 22 km high.",
+    fact: "Olympus Mons is 3× taller than Everest",
+    moons: 2,
+    type: "Rocky / Terrestrial",
+    diameter: "6,779 km",
+    atmosphere: [
+      { gas: "Carbon Dioxide", pct: "95.3%" },
+      { gas: "Nitrogen", pct: "2.7%" },
+      { gas: "Argon", pct: "1.6%" },
+      { gas: "Oxygen", pct: "0.13%" },
+      { gas: "Carbon Monoxide", pct: "0.08%" },
+    ],
+    distanceFromSun: "227.9 million km",
+    orbitalPeriod: "687 Earth days",
   },
   {
     name: "Jupiter",
@@ -44,8 +91,20 @@ const PLANETS = [
     color: "#c88b3a",
     speed: 1.31,
     secondColor: "#d4a96a",
-    description: "Largest planet. A gas giant with the Great Red Spot storm.",
+    description: "The largest planet — 1,300 Earths could fit inside it. Its Great Red Spot is a storm wider than Earth that has raged for over 350 years.",
     fact: "Its storm has raged for 350+ years",
+    moons: 95,
+    type: "Gas Giant",
+    diameter: "139,820 km",
+    atmosphere: [
+      { gas: "Hydrogen", pct: "89%" },
+      { gas: "Helium", pct: "10%" },
+      { gas: "Methane", pct: "0.3%" },
+      { gas: "Ammonia", pct: "0.026%" },
+      { gas: "Water", pct: "trace" },
+    ],
+    distanceFromSun: "778.5 million km",
+    orbitalPeriod: "11.9 Earth years",
   },
   {
     name: "Saturn",
@@ -54,8 +113,20 @@ const PLANETS = [
     color: "#e4d191",
     speed: 0.97,
     hasRings: true,
-    description: "Famous for its stunning ring system made of ice and rock.",
-    fact: "Least dense planet — it would float on water",
+    description: "Famous for its stunning ring system spanning 282,000 km, made of ice chunks and rock. It is the least dense planet — it would float on water.",
+    fact: "Least dense planet — would float on water",
+    moons: 146,
+    type: "Gas Giant",
+    diameter: "116,460 km",
+    atmosphere: [
+      { gas: "Hydrogen", pct: "96.3%" },
+      { gas: "Helium", pct: "3.25%" },
+      { gas: "Methane", pct: "0.45%" },
+      { gas: "Ammonia", pct: "0.0125%" },
+      { gas: "Ethane", pct: "trace" },
+    ],
+    distanceFromSun: "1.43 billion km",
+    orbitalPeriod: "29.5 Earth years",
   },
   {
     name: "Uranus",
@@ -63,8 +134,20 @@ const PLANETS = [
     orbitRadius: 510,
     color: "#7de8e8",
     speed: 0.68,
-    description: "Ice giant that rotates on its side.",
+    description: "An ice giant that rotates on its side with an axial tilt of 98°. Its blue-green color comes from methane absorbing red light.",
     fact: "Rotates at 98° — essentially rolling around the Sun",
+    moons: 28,
+    type: "Ice Giant",
+    diameter: "50,724 km",
+    atmosphere: [
+      { gas: "Hydrogen", pct: "82.5%" },
+      { gas: "Helium", pct: "15.2%" },
+      { gas: "Methane", pct: "2.3%" },
+      { gas: "Ammonia", pct: "trace" },
+      { gas: "Water Ice", pct: "trace" },
+    ],
+    distanceFromSun: "2.87 billion km",
+    orbitalPeriod: "84 Earth years",
   },
   {
     name: "Neptune",
@@ -72,8 +155,20 @@ const PLANETS = [
     orbitRadius: 590,
     color: "#3f54ba",
     speed: 0.54,
-    description: "Windiest planet with speeds up to 2,100 km/h.",
+    description: "The windiest planet with supersonic winds reaching 2,100 km/h. Its vivid blue color comes from methane in its deep atmosphere.",
     fact: "Takes 165 Earth years to orbit the Sun",
+    moons: 16,
+    type: "Ice Giant",
+    diameter: "49,244 km",
+    atmosphere: [
+      { gas: "Hydrogen", pct: "80%" },
+      { gas: "Helium", pct: "19%" },
+      { gas: "Methane", pct: "1.5%" },
+      { gas: "Ammonia", pct: "trace" },
+      { gas: "Water Ice", pct: "trace" },
+    ],
+    distanceFromSun: "4.5 billion km",
+    orbitalPeriod: "165 Earth years",
   },
 ];
 
@@ -492,35 +587,69 @@ export default function SolarSystem() {
       {(ui.selected === "Sun" || selectedPlanet) && (
         <div style={{
           position: "absolute", top: 80, left: 24,
-          background: "rgba(5,10,28,0.88)",
-          border: "1px solid rgba(255,255,255,0.12)",
-          borderRadius: 14,
-          padding: "16px 20px",
-          width: 220,
-          backdropFilter: "blur(12px)",
-          boxShadow: "0 8px 40px rgba(0,0,0,0.5)",
+          background: "rgba(4,8,24,0.92)",
+          border: "1px solid rgba(255,255,255,0.13)",
+          borderRadius: 16,
+          padding: "18px 20px",
+          width: 260,
+          backdropFilter: "blur(16px)",
+          boxShadow: "0 12px 48px rgba(0,0,0,0.6)",
+          maxHeight: "calc(100vh - 140px)",
+          overflowY: "auto",
+          fontFamily: "system-ui, sans-serif",
         }}>
           {ui.selected === "Sun" ? (
             <>
-              <div style={{ color: "#FDB813", fontWeight: 700, fontSize: 16, fontFamily: "system-ui", marginBottom: 8 }}>
-                The Sun
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+                <span style={{ width: 12, height: 12, borderRadius: "50%", background: "#FDB813", display: "inline-block", boxShadow: "0 0 8px #FDB813" }} />
+                <span style={{ color: "#FDB813", fontWeight: 700, fontSize: 17 }}>The Sun</span>
               </div>
-              <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 13, fontFamily: "system-ui", lineHeight: 1.5 }}>
-                A G-type main-sequence star at the center of our solar system. Diameter: 1.4 million km.
+              <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 12.5, lineHeight: 1.6, marginBottom: 12 }}>
+                A G-type main-sequence star and the gravitational center of our solar system. It accounts for 99.86% of the total mass of the solar system.
               </div>
-              <div style={{ marginTop: 10, color: "rgba(255,200,80,0.8)", fontSize: 12, fontFamily: "system-ui", fontStyle: "italic" }}>
-                Contains 99.86% of the solar system's mass
+              <InfoRow label="Type" value="G-type Main Sequence Star" />
+              <InfoRow label="Diameter" value="1,392,700 km" />
+              <InfoRow label="Age" value="~4.6 billion years" />
+              <InfoRow label="Surface Temp" value="5,500°C" />
+              <InfoRow label="Core Temp" value="~15 million °C" />
+              <InfoRow label="Distance from Earth" value="149.6 million km" />
+              <InfoRow label="Planets in orbit" value="8" />
+              <div style={{ marginTop: 12 }}>
+                <SectionLabel>Composition</SectionLabel>
+                <AtmosphereBar entries={[
+                  { gas: "Hydrogen", pct: "73%", color: "#f5c842" },
+                  { gas: "Helium", pct: "25%", color: "#e07030" },
+                  { gas: "Oxygen", pct: "0.77%", color: "#4fa3e0" },
+                  { gas: "Carbon", pct: "0.29%", color: "#aaaaaa" },
+                  { gas: "Other", pct: "0.94%", color: "#888" },
+                ]} />
+              </div>
+              <div style={{ marginTop: 10, color: "rgba(255,200,80,0.75)", fontSize: 11.5, fontStyle: "italic", lineHeight: 1.5 }}>
+                The Sun fuses ~600 million tonnes of hydrogen into helium every second.
               </div>
             </>
           ) : selectedPlanet ? (
             <>
-              <div style={{ color: selectedPlanet.color, fontWeight: 700, fontSize: 16, fontFamily: "system-ui", marginBottom: 8 }}>
-                {selectedPlanet.name}
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+                <span style={{ width: 12, height: 12, borderRadius: "50%", background: selectedPlanet.color, display: "inline-block", boxShadow: `0 0 8px ${selectedPlanet.color}` }} />
+                <span style={{ color: selectedPlanet.color, fontWeight: 700, fontSize: 17 }}>{selectedPlanet.name}</span>
+                <span style={{ marginLeft: "auto", color: "rgba(255,255,255,0.35)", fontSize: 11 }}>{selectedPlanet.type}</span>
               </div>
-              <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 13, fontFamily: "system-ui", lineHeight: 1.5 }}>
+              <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 12.5, lineHeight: 1.6, marginBottom: 12 }}>
                 {selectedPlanet.description}
               </div>
-              <div style={{ marginTop: 10, color: "rgba(255,255,255,0.45)", fontSize: 12, fontFamily: "system-ui", fontStyle: "italic" }}>
+              <InfoRow label="Diameter" value={selectedPlanet.diameter} />
+              <InfoRow label="Distance from Sun" value={selectedPlanet.distanceFromSun} />
+              <InfoRow label="Orbital Period" value={selectedPlanet.orbitalPeriod} />
+              <InfoRow label="Moons" value={selectedPlanet.moons === 0 ? "None" : selectedPlanet.moons.toString()} />
+              <div style={{ marginTop: 12 }}>
+                <SectionLabel>Atmosphere</SectionLabel>
+                <AtmosphereBar entries={selectedPlanet.atmosphere.map((a, i) => ({
+                  gas: a.gas, pct: a.pct,
+                  color: ["#f5c842","#4fa3e0","#e07030","#a0e0a0","#c888e8","#e08080"][i % 6],
+                }))} />
+              </div>
+              <div style={{ marginTop: 10, color: "rgba(255,255,255,0.38)", fontSize: 11.5, fontStyle: "italic", lineHeight: 1.5 }}>
                 {selectedPlanet.fact}
               </div>
             </>
@@ -528,9 +657,9 @@ export default function SolarSystem() {
           <button
             onClick={() => setSelected(null)}
             style={{
-              marginTop: 12, background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.12)",
-              color: "rgba(255,255,255,0.6)", borderRadius: 8, padding: "5px 12px",
-              fontSize: 12, cursor: "pointer", fontFamily: "system-ui",
+              marginTop: 14, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.12)",
+              color: "rgba(255,255,255,0.5)", borderRadius: 8, padding: "5px 14px",
+              fontSize: 12, cursor: "pointer", width: "100%",
             }}
           >
             Close
@@ -608,6 +737,37 @@ export default function SolarSystem() {
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "4px 0", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+      <span style={{ color: "rgba(255,255,255,0.4)", fontSize: 11.5, fontFamily: "system-ui" }}>{label}</span>
+      <span style={{ color: "rgba(255,255,255,0.82)", fontSize: 12, fontFamily: "system-ui", fontWeight: 500, textAlign: "right", maxWidth: 155 }}>{value}</span>
+    </div>
+  );
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{ color: "rgba(255,255,255,0.35)", fontSize: 10.5, fontFamily: "system-ui", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 7 }}>
+      {children}
+    </div>
+  );
+}
+
+function AtmosphereBar({ entries }: { entries: { gas: string; pct: string; color: string }[] }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+      {entries.map((e) => (
+        <div key={e.gas} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ width: 8, height: 8, borderRadius: 2, background: e.color, flexShrink: 0, display: "inline-block" }} />
+          <span style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, fontFamily: "system-ui", flex: 1 }}>{e.gas}</span>
+          <span style={{ color: e.color, fontSize: 12, fontFamily: "system-ui", fontWeight: 600, minWidth: 44, textAlign: "right" }}>{e.pct}</span>
+        </div>
+      ))}
     </div>
   );
 }
