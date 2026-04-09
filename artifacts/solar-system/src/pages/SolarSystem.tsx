@@ -206,29 +206,113 @@ export default function SolarSystem() {
         ctx.stroke();
       }
 
-      const sunGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 38);
-      sunGrad.addColorStop(0, "#fff7d6");
-      sunGrad.addColorStop(0.4, "#FDB813");
-      sunGrad.addColorStop(0.7, "#FF8C00");
-      sunGrad.addColorStop(1, "#cc5500");
-      const sunGlowGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 90);
-      sunGlowGrad.addColorStop(0, "rgba(255,200,50,0.45)");
-      sunGlowGrad.addColorStop(0.5, "rgba(255,120,0,0.15)");
+      // --- Sun ---
+      const pulse = 1 + Math.sin(s.time * 1.4) * 0.018;
+      const sunR = 34 * pulse;
+
+      // Outermost diffuse corona
+      const coronaOuter = ctx.createRadialGradient(0, 0, sunR * 0.5, 0, 0, 160);
+      coronaOuter.addColorStop(0, "rgba(255,180,30,0.18)");
+      coronaOuter.addColorStop(0.4, "rgba(255,100,0,0.07)");
+      coronaOuter.addColorStop(1, "transparent");
+      ctx.beginPath();
+      ctx.arc(0, 0, 160, 0, Math.PI * 2);
+      ctx.fillStyle = coronaOuter;
+      ctx.fill();
+
+      // Mid glow
+      const sunGlowGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 100);
+      sunGlowGrad.addColorStop(0, "rgba(255,220,60,0.55)");
+      sunGlowGrad.addColorStop(0.45, "rgba(255,140,0,0.22)");
+      sunGlowGrad.addColorStop(0.75, "rgba(255,80,0,0.07)");
       sunGlowGrad.addColorStop(1, "transparent");
       ctx.beginPath();
-      ctx.arc(0, 0, 90, 0, Math.PI * 2);
+      ctx.arc(0, 0, 100, 0, Math.PI * 2);
       ctx.fillStyle = sunGlowGrad;
       ctx.fill();
+
+      // Animated corona rays
+      const numRays = 16;
+      const rayAngleOffset = s.time * 0.12;
+      ctx.save();
+      ctx.globalAlpha = 0.18;
+      for (let ri = 0; ri < numRays; ri++) {
+        const a = (ri / numRays) * Math.PI * 2 + rayAngleOffset;
+        const len = sunR * (2.2 + Math.sin(s.time * 0.9 + ri * 1.3) * 0.6);
+        const w = sunR * 0.22;
+        ctx.save();
+        ctx.rotate(a);
+        const rayGrad = ctx.createLinearGradient(sunR * 0.9, 0, sunR * 0.9 + len, 0);
+        rayGrad.addColorStop(0, "rgba(255,210,60,0.85)");
+        rayGrad.addColorStop(0.4, "rgba(255,140,0,0.4)");
+        rayGrad.addColorStop(1, "transparent");
+        ctx.beginPath();
+        ctx.moveTo(sunR * 0.9, -w * 0.5);
+        ctx.lineTo(sunR * 0.9 + len, 0);
+        ctx.lineTo(sunR * 0.9, w * 0.5);
+        ctx.closePath();
+        ctx.fillStyle = rayGrad;
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      // Secondary slower rays offset for depth
+      const numRays2 = 10;
+      const rayAngleOffset2 = s.time * -0.07 + Math.PI / numRays2;
+      ctx.save();
+      ctx.globalAlpha = 0.1;
+      for (let ri = 0; ri < numRays2; ri++) {
+        const a = (ri / numRays2) * Math.PI * 2 + rayAngleOffset2;
+        const len = sunR * (1.6 + Math.sin(s.time * 1.2 + ri * 0.9) * 0.4);
+        const w = sunR * 0.28;
+        ctx.save();
+        ctx.rotate(a);
+        const rayGrad2 = ctx.createLinearGradient(sunR * 0.95, 0, sunR * 0.95 + len, 0);
+        rayGrad2.addColorStop(0, "rgba(255,240,120,0.9)");
+        rayGrad2.addColorStop(1, "transparent");
+        ctx.beginPath();
+        ctx.moveTo(sunR * 0.95, -w * 0.4);
+        ctx.lineTo(sunR * 0.95 + len, 0);
+        ctx.lineTo(sunR * 0.95, w * 0.4);
+        ctx.closePath();
+        ctx.fillStyle = rayGrad2;
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      // Sun body
+      const sunGrad = ctx.createRadialGradient(-sunR * 0.25, -sunR * 0.25, 0, 0, 0, sunR);
+      sunGrad.addColorStop(0, "#fffbe0");
+      sunGrad.addColorStop(0.25, "#ffe566");
+      sunGrad.addColorStop(0.55, "#FDB813");
+      sunGrad.addColorStop(0.8, "#FF8C00");
+      sunGrad.addColorStop(1, "#cc4400");
       ctx.beginPath();
-      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.arc(0, 0, sunR, 0, Math.PI * 2);
       ctx.fillStyle = sunGrad;
       ctx.fill();
 
+      // Surface shimmer
+      ctx.save();
+      ctx.globalAlpha = 0.12 + Math.sin(s.time * 2.1) * 0.04;
+      const shimmerGrad = ctx.createRadialGradient(-sunR * 0.3, -sunR * 0.3, 0, 0, 0, sunR);
+      shimmerGrad.addColorStop(0, "rgba(255,255,220,1)");
+      shimmerGrad.addColorStop(0.5, "transparent");
+      ctx.beginPath();
+      ctx.arc(0, 0, sunR, 0, Math.PI * 2);
+      ctx.fillStyle = shimmerGrad;
+      ctx.fill();
+      ctx.restore();
+
       if (s.selected === "Sun") {
         ctx.beginPath();
-        ctx.arc(0, 0, 37, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(255,220,100,0.7)";
-        ctx.lineWidth = 2;
+        ctx.arc(0, 0, sunR + 4, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,230,100,0.75)";
+        ctx.lineWidth = 2.5;
         ctx.stroke();
       }
 
